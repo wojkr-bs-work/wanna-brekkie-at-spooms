@@ -201,10 +201,12 @@ window.Spooms = window.Spooms || {};
     await h.finished;
     if (advance === mine) advance = prev;
   }
-  /* Run fn() (an event) with tap = skip; an event that shows a line takes over `advance` itself. */
-  async function guarded(fn, sc) {
-    var prev = advance, mine = skipper(sc);
+  /* Run fn() (an event) with tap = skip; an event that shows a line takes over `advance` itself.
+     hold: the event can't be skipped (MOPED): taps and keys do nothing, and the "tap me" arrow hides, until it shows a line. */
+  async function guarded(fn, sc, hold) {
+    var prev = advance, mine = hold ? function () {} : skipper(sc);
     advance = mine;
+    if (hold) el.cont.style.visibility = 'hidden';
     try { await fn(); }
     catch (e) { console.error('Event failed:', e); }
     finally { if (advance === mine) advance = prev; }
@@ -491,7 +493,8 @@ window.Spooms = window.Spooms || {};
         if (bh) { await blocking(bh, ls); if (my !== token) return; }
       }
       if (L.event) {
-        await guarded(function () { return S.events[L.event](L, ls); }, ls);
+        var ev = S.events[L.event];
+        await guarded(function () { return ev(L, ls); }, ls, !!(ev && ev.unskippable));
         if (my !== token) return;
       }
       if (L.card) {

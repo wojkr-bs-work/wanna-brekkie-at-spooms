@@ -275,15 +275,32 @@
       }
     }));
 
-    T.it('a tap skips to the look line, the waiter is gone, everything is cleaned up', withEngine(N, async function (played) {
-      E.go(P + 'moped'); await tick(); await A.clock.advance(300);
-      E.tap(); await tick(); await tick(); await A.clock.advance(600);
-      T.assert(/waiter shuffles off/.test(text()), text());
-      T.equal(played.filter(function (n) { return n === 'crash'; }).length, 1);
-      T.equal(backN(), 0, 'the waiter has gone'); T.equal(fxN(), 0);
-      E.tap(); await A.clock.advance(300); E.tap(); await tick();
-      E.stop();
-      nothingLeft();
+    T.it('frantic tapping never shortens it: every bottle, the crash and the look land at the same moment as with no taps', withEngine(N, async function (played) {
+      async function watch(mash, id) {
+        played.length = 0;
+        E.stop(); S.state = fresh(); A.clock.manual(true);
+        var seen = { crash: null, line: null, clinks: 0 };
+        E.go(P + id); await tick();
+        for (var t = 50; t <= 14000 && seen.line == null; t += 50) {
+          if (mash) { E.tap(); E.tap(); }
+          await A.clock.advance(50); await tick();
+          if (seen.crash == null && played.indexOf('crash') >= 0) seen.crash = t;
+          if (text()) seen.line = t;
+        }
+        seen.clinks = played.filter(function (n) { return n === 'clink'; }).length;
+        seen.bottles = S.fx.last.log.slice(-3).map(function (p) { return p.length; });
+        E.stop(); nothingLeft();
+        return seen;
+      }
+      var ids = ['moped', 'finale'];
+      for (var i = 0; i < ids.length; i++) {
+        var calm = await watch(false, ids[i]), mashed = await watch(true, ids[i]);
+        T.deepEqual(mashed, calm, ids[i] + ': same with and without taps');
+        T.assert(calm.crash > 1000 && calm.line > calm.crash + 2000, ids[i] + ': really played: ' + JSON.stringify(calm));
+        T.deepEqual(calm.bottles, [i ? 9 : 6, 1, 1], ids[i] + ': bottles');
+        T.equal(calm.clinks, 2, ids[i] + ': both slow drops landed');
+        console.log('[moped] ' + ids[i] + ' runs ' + calm.line + ' ms before the look line');
+      }
     }));
 
     T.it('stop() at any moment leaves no nodes and no live handles', withEngine(N, async function () {

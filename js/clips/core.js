@@ -179,12 +179,15 @@ window.Spooms = window.Spooms || {};
       var l = typeof document !== 'undefined' ? document.querySelectorAll('.slot.await-enter') : [];
       Array.prototype.forEach.call(l, function (n) { n.classList.remove('await-enter'); });
     },
-    /* S.events[name] = S.clips.asEvent(name): the (line, lineScope) signature the engine calls events with. */
+    /* S.events[name] = S.clips.asEvent(name): the (line, lineScope) signature the engine calls events with.
+       A clip defined with { unskippable: true } ignores taps until it shows a line or a choice. */
     asEvent: function (name) {
-      return function (line, scope) {
+      var ev = function (line, scope) {
         var r = run(name, line, { scope: scope });
         return r ? r.promise : Promise.resolve();
       };
+      ev.unskippable = !!(registry[name] && registry[name].meta.unskippable);
+      return ev;
     }
   };
 

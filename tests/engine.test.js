@@ -191,21 +191,33 @@
       nothingLeft();
     }));
 
-    T.it('a tap during MOPED skips to the look; the crash still sounds once', withEngine(N, async function (played) {
-      go('moped');
-      await tick();
-      await A.clock.advance(300);
-      E.tap();
-      await tick(); await tick();
-      await A.clock.advance(1000);
-      T.assert(text().indexOf('waiter shuffles off') >= 0, 'the look line is showing: "' + text() + '"');
-      T.deepEqual(played.filter(function (n) { return n === 'crash'; }), ['crash'], 'crash played once (keep)');
-      T.equal(E.getCast().pike.split('|')[0], 'lookL', 'pike is doing the look');
-      T.equal(document.getElementById('fx-back').children.length, 0, 'the waiter has gone');
-      T.equal(document.getElementById('fx').children.length, 0, 'no bottles or bursts left');
-      E.tap();                               // swallowed or finishes text, never skips the line unseen
-      await A.clock.advance(300);
-      E.tap(); E.tap(); await tick();
+    T.it('taps during MOPED do nothing: it takes as long as with no taps, then the look line reads as usual', withEngine(N, async function (played) {
+      var cont = document.getElementById('cont');
+      async function untilLine(mash) {
+        E.stop(); played.length = 0;
+        go('moped'); await tick();
+        for (var t = 0; t < 14000; t += 50) {
+          if (text()) return t;
+          T.equal(cont.style.visibility, 'hidden', 'no "tap me" arrow while it plays');
+          if (mash) { E.tap(); E.tap(); E.tap(); }
+          await A.clock.advance(50); await tick();
+        }
+        return -1;
+      }
+      var calm = await untilLine(false), mashed = await untilLine(true);
+      T.assert(calm > 2000, 'it really plays: ' + calm + ' ms');
+      T.equal(mashed, calm, 'tapping does not shorten it');
+      await A.clock.advance(1500);
+      T.assert(text().indexOf('waiter shuffles off') >= 0, 'the look line: "' + text() + '"');
+      T.equal(cont.style.visibility, 'visible', 'the arrow is back');
+      T.deepEqual(played.filter(function (n) { return n === 'crash'; }), ['crash'], 'one crash');
+      E.tap(); await tick();
+      T.equal(text(), 'M', 'taps work again');
+    }));
+
+    T.it('the Christmas flip can still be skipped', withEngine(N, async function () {
+      T.assert(S.events.moped.unskippable, 'MOPED is unskippable');
+      T.assert(!S.events.xmasFlip.unskippable, 'the flip is not');
     }));
 
     T.it('MOPED played out in full: look line, then the MOPED line, then the next line', withEngine(N, async function (played) {

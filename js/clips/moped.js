@@ -8,7 +8,7 @@
 
    Same as the Phase 1 version: the lines, the four finale options, flags.finalMoped, S.applyFx({ moped: 1 }) before the big line,
    the final expressions (geeza deadpan, the others annoyed), the crash sound (keep: plays once even when skipped).
-   Labels a skip can stop at: enter, throw, impact, drops, look, line, end.
+   The player can't skip it: taps do nothing until the look line (unskippable below). Labels tests can skip to: enter, throw, impact, drops, look, line, end.
    Set-piece motion (S.anim.setPieceMotion(), not the OS setting): 'full' plays all of it; 'gentle' (Calm mode On) keeps the waiter, the
    bottles, the burst and the drops but drops the shake, flash, camera snap and flinches; the look stays.
    The CRASH! burst is small and sits over the waiter's head (not over the cast or the bottles). After the throw and the crash the
@@ -23,7 +23,7 @@ window.Spooms = window.Spooms || {};
   var CAST = ['geeza', 'pike', 'plonka'];
   var DROP_MS = 720, DROP_PAUSE = 500;
 
-  S.clips.define('moped', moped, { setPiece: true });
+  S.clips.define('moped', moped, { setPiece: true, unskippable: true });   // the joke needs the bottles: taps can't skip it
   async function moped(ctx, line) {
     var E = S.engine, big = !!line.finale, gentle = ctx.gentle();
     ctx.drops = [];

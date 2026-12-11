@@ -176,7 +176,7 @@ dialogue: `say({ s, e, t, big })` and `choose(options, cb)` (both return promise
 Rules for a clip:
 
 1. **Check `ctx.alive()` after every `await`** (the node may have changed) and `return` if false.
-2. **Everything lives on `ctx.scope`.** A tap skips (everything running finishes, later waits are instant until something blocks);
+2. **Everything lives on `ctx.scope`.** A tap skips, unless the clip is defined with `{ unskippable: true }` like `moped`, which ignores taps until it shows a line (a skip means everything running finishes, later waits are instant until something blocks);
    leaving the node cancels the scope, so nodes, handles and WAAPI animations all go.
 3. **Skip semantics:** a non-`keep` `ctx.sfx` not yet fired is dropped on skip; mark the beat that matters (`crash`, `thud`) `keep: true`.
 4. **Label the consistent states** (`start`, `impact`, `look`, `end`); the tests skip to every label and assert nothing is left behind.

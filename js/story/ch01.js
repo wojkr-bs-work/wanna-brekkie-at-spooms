@@ -9,7 +9,7 @@
       scene: 'bar',
       cast: {},
       lines: [
-        { cast: { geeza: 'neutral' }, t: '9:02. Geeza walks in. Eleven people say “Morning, Geeza!” One is a dog.',
+        { cast: { geeza: 'neutral' }, t: '9:02. Geeza walks in. Eleven people say “Morning, Geeza!” Even the dog barks, like it wants to say hello.',
             anim: [ { do: 'seq', when: 'bg', cue: 'Morning, Geeza', all: [
                 { do: 'fx', kind: 'burst', at: { x: 400, y: 150 }, text: 'MORNING, GEEZA!', color: '#ffd23f' },
                 { do: 'wait', ms: 1000 },

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rig playground</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Developer playground (ANIMATION_PLAN.md Phase 4). Not linked from the game. Works from file://. */
+    body { height: auto; overflow: auto; font: 13px/1.4 system-ui, sans-serif; color: #eee; }
+    .pg { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px; align-items: flex-start; }
+    #app { position: relative; width: 420px; max-width: 100%; height: auto; margin: 0; flex: none; }
+    #hud, #panel { display: none; }
+    #stage { height: 330px; }
+    .ctl { flex: 1 1 360px; min-width: 300px; display: grid; gap: 8px; }
+    fieldset { border: 1px solid #6b4a33; border-radius: 6px; margin: 0; padding: 6px 8px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+    legend { color: #f3c969; font-weight: 700; padding: 0 4px; }
+    label { display: inline-flex; gap: 4px; align-items: center; }
+    select, button, input { font: inherit; }
+    button { cursor: pointer; padding: 2px 8px; }
+    #readout { font-family: ui-monospace, Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: #bde; }
+    #scrub { width: 260px; }
+  </style>
+</head>
+<body>
+  <div class="pg">
+    <div id="app">
+      <header id="hud"></header>
+      <main id="stage" aria-label="Scene">
+        <div id="camera"><div id="shake">
+          <div id="scene"></div><div id="fx-back"></div>
+          <div id="cast">
+            <div class="slot" data-c="geeza"></div><div class="slot" data-c="pike"></div><div class="slot" data-c="plonka"></div>
+          </div>
+          <div id="table-front" hidden><div class="tf-under"><i></i><i></i></div><div class="tf-top"></div><div class="tf-items"></div></div>
+          <div id="bin" hidden></div><div id="fx"></div>
+        </div></div>
+        <div id="grade"></div><div id="transition"></div><div id="card" hidden></div>
+      </main>
+      <section id="panel"><div id="dialog" class="narr"><div id="speaker" hidden></div><div id="text"></div><div id="cont"></div></div><div id="choices"></div></section>
+      <div id="mg" hidden></div><div id="title" hidden></div>
+    </div>
+
+    <div class="ctl">
+      <fieldset><legend>Who and where</legend>
+        <label>character <select id="who"></select></label>
+        <label>scene <select id="scene-sel"></select></label>
+        <label>motion <select id="motion"><option>full</option><option>reduced</option></select></label>
+        <label><input type="checkbox" id="idle-on" checked> idles on</label>
+        <label>idle mode <select id="idle-mode"><option>on</option><option>off</option><option>calm</option><option>busy</option></select></label>
+      </fieldset>
+      <fieldset><legend>Look</legend>
+        <label>expression <select id="expr"></select></label>
+        <label>left arm <select id="poseL"></select></label>
+        <label>right arm <select id="poseR"></select></label>
+        <label>prop <select id="prop"></select></label>
+        <label>look at <select id="lookat"></select></label>
+      </fieldset>
+      <fieldset><legend>Gesture</legend>
+        <label><select id="gest"></select></label>
+        <label>at <select id="gat"></select></label>
+        <label>times / n <input id="gn" type="number" value="2" min="1" max="6" style="width:3.5em"></label>
+        <button id="do-gest">Play</button>
+      </fieldset>
+      <fieldset><legend>Locomotion</legend>
+        <label>style <select id="wstyle"></select></label>
+        <label>to <select id="wto"></select></label>
+        <button id="do-walk">Walk</button>
+        <button id="do-enter">Enter</button>
+        <button id="do-exit">Exit</button>
+        <button id="do-home">Reset</button>
+      </fieldset>
+      <fieldset><legend>Clock</legend>
+        <label><input type="checkbox" id="manual"> manual clock</label>
+        <label>rate <input id="rate" type="range" min="0.1" max="2" step="0.1" value="1" style="width:90px"></label>
+        <button data-adv="16">+16</button><button data-adv="100">+100</button><button data-adv="500">+500</button>
+        <label><input type="checkbox" id="play"> run</label>
+        <div style="flex-basis:100%">scrub the last action <input id="scrub" type="range" min="0" max="3000" step="10" value="0"> <span id="tms">0 ms</span></div>
+      </fieldset>
+      <div id="readout"></div>
+    </div>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/anim/core.js"></script>
+  <script src="../js/characters.js"></script>
+  <script src="../js/rig.js"></script>
+  <script src="../js/scenes.js"></script>
+  <script src="../js/stage.js"></script>
+  <script src="../js/hud.js"></script>
+  <script src="../js/anim/steps.js"></script>
+  <script src="../js/rig.life.js"></script>
+  <script src="../js/fx.js"></script>
+  <script src="../js/ambient.js"></script>
+  <script src="../js/engine.js"></script>
+  <script>
+  (function (S) {
+    'use strict';
+    var A = S.anim, R = S.rig, E = S.engine, $ = function (id) { return document.getElementById(id); };
+    var NAMES = ['geeza', 'pike', 'plonka'], SPECS = { geeza: 'deadpan', pike: 'neutral', plonka: 'smug' };
+    var PROPS = ['', 'glass', 'cup', 'muffin', 'carton', 'pint', 'menu', 'ebike', 'tongs'];
+    var last = null, playing = null;
+
+    function fill(sel, list, val) {
+      sel.innerHTML = '';
+      list.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v === '' ? '(none)' : v; sel.appendChild(o); });
+      if (val != null) sel.value = val;
+    }
+    function targets() {
+      var m = S.stage.marks() || {}, out = ['home', 'left', 'right', 'center'];
+      Object.keys(m).forEach(function (k) { if (m[k] && typeof m[k] === 'object') out.push(k); });
+      return out.concat(NAMES);
+    }
+    function refreshTargets() {
+      fill($('wto'), targets(), 'center');
+      fill($('gat'), NAMES.concat(['player', 'bin', 'left', 'right', 'up', 'down']), 'geeza');
+      fill($('lookat'), ['(none)'].concat(NAMES, ['player', 'bin', 'left', 'right', 'up', 'down']), '(none)');
+    }
+    function who() { return $('who').value; }
+    function syncIdle() { R.idleEnabled = $('idle-on').checked; }
+    function rebuild() {
+      E.stop(); R.clear();
+      S.state.stage = { pos: {}, items: {}, light: 'normal' };
+      S.stage.setScene($('scene-sel').value, { trans: 'cut', force: true });
+      E.setCast(SPECS, false, { ctx: 'instant' });
+      R.setIdle(null, $('idle-mode').value);
+      syncIdle();
+    }
+    function remember(fn) { last = fn; fn(); }
+    function actionScope() { return A.scope('pg'); }
+    function cur() { return R.get(who()); }
+
+    fill($('who'), NAMES, 'pike');
+    fill($('scene-sel'), Object.keys(S.scenes).filter(function (k) { return S.scenes[k] && S.scenes[k].draw; }), 'table');
+    fill($('expr'), S.EXPRESSIONS, 'neutral');
+    var poseNames = {};
+    NAMES.forEach(function (n) { Object.keys(S.chars.spec[n].poses.R).forEach(function (k) { poseNames[k] = 1; }); });
+    fill($('poseL'), Object.keys(poseNames), 'down');
+    fill($('poseR'), Object.keys(poseNames), 'down');
+    fill($('prop'), PROPS, '');
+    fill($('gest'), R.gestureNames(), 'nudge');
+    fill($('wstyle'), Object.keys(R.STYLES), 'walk');
+    E.init();
+    refreshTargets();
+    rebuild();
+
+    function readout() {
+      var r = cur();
+      if (!r) { $('readout').textContent = who() + ' is off stage'; return; }
+      $('readout').textContent = 'clock ' + Math.round(A.clock.now()) + (A.clock.isManual ? ' (manual)' : '') + '  motion ' + A.motion +
+        '\nstate ' + JSON.stringify(r.state) + '\ndx ' + r.dx.toFixed(1) + '  pos ' + JSON.stringify(S.state.stage.pos) + '  idles ' + (r.stats.idles || 0) + ' last ' + (r.lastIdle || '-') +
+        '\nclaims ' + Object.keys(r.claims).join(',') + '  live handles ' + A.debug.live().length;
+    }
+    setInterval(readout, 250);
+
+    $('who').onchange = function () { var r = cur(); if (r) { $('expr').value = r.state.expr; $('prop').value = r.prop || ''; } };
+    $('scene-sel').onchange = function () { E.setScene($('scene-sel').value, { trans: 'cut', force: true }); refreshTargets(); };
+    $('motion').onchange = function () { A.motion = $('motion').value; };
+    $('idle-on').onchange = syncIdle;
+    $('idle-mode').onchange = function () { R.setIdle(who(), $('idle-mode').value); };
+    $('expr').onchange = function () { if (cur()) E.setExpr(who(), $('expr').value); };
+    $('poseL').onchange = function () { var r = cur(); if (r) r.pose({ L: $('poseL').value }); };
+    $('poseR').onchange = function () { var r = cur(); if (r) r.pose({ R: $('poseR').value }); };
+    $('prop').onchange = function () { E.setProp(who(), $('prop').value, 'swap'); };
+    $('lookat').onchange = function () { var r = cur(), v = $('lookat').value; if (r) r.look(v === '(none)' ? null : v, { head: true }); };
+    $('do-gest').onclick = function () {
+      remember(function () { var n = +$('gn').value || 1; R.gesture($('gest').value, who(), { at: $('gat').value, times: n, n: n, scope: actionScope() }); });
+    };
+    $('do-walk').onclick = function () { remember(function () { R.walk(who(), $('wto').value, { style: $('wstyle').value, scope: actionScope() }); }); };
+    $('do-enter').onclick = function () {
+      remember(function () {
+        var w = who(), o = {}, x = {};
+        o[w] = SPECS[w]; x[w] = null;
+        if (R.get(w)) { E.setCast(x, true, { ctx: 'instant' }); R.clear(w); }
+        E.setCast(o, true, { ctx: 'instant' });
+        R.enter(w, { from: $('wto').value === 'right' ? 'right' : 'left', style: $('wstyle').value, scope: actionScope() });
+      });
+    };
+    $('do-exit').onclick = function () {
+      remember(function () {
+        var o = {};
+        o[who()] = null;
+        E.setCast(o, true, { ctx: 'line', exitTo: $('wto').value === 'right' ? 'right' : 'left', exitStyle: $('wstyle').value, exitScope: actionScope() });
+      });
+    };
+    $('do-home').onclick = function () { rebuild(); };
+
+    $('manual').onchange = function () { A.clock.manual($('manual').checked); A.debug.forceVisible($('manual').checked); };
+    $('rate').oninput = function () { A.clock.rate = +$('rate').value; };
+    [].forEach.call(document.querySelectorAll('[data-adv]'), function (b) {
+      b.onclick = function () {
+        if (!A.clock.isManual) { $('manual').checked = true; $('manual').onchange(); }
+        A.clock.advance(+b.getAttribute('data-adv'));
+      };
+    });
+    $('play').onchange = function () {
+      if (playing) { clearInterval(playing); playing = null; }
+      if ($('play').checked) playing = setInterval(function () { if (A.clock.isManual) A.clock.advance(33 * (A.clock.rate || 1)); }, 33);
+    };
+    /* Scrub: rewinding is a restart (rebuild, re-run the last action) then advance to the chosen time. */
+    var scrubBusy = false;
+    $('scrub').oninput = async function () {
+      var t = +$('scrub').value;
+      $('tms').textContent = t + ' ms';
+      if (!last || scrubBusy) return;
+      scrubBusy = true;
+      try {
+        $('manual').checked = true; A.clock.manual(true); A.debug.forceVisible(true);
+        rebuild(); A.seed('playground');
+        last();
+        await A.clock.advance(t);
+      } finally { scrubBusy = false; }
+    };
+    S.pg = { rebuild: rebuild, run: function (fn) { remember(fn); } };
+  })(window.Spooms);
+  </script>
+</body>
+</html>

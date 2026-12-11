@@ -1,0 +1,24 @@
+{
+ "menuHunt.js": {
+  "TIME": "var TIME = 40;",
+  "BEST": "var BEST = 11.69;",
+  "NEED": "var NEED = [\n    { k: 'burger', ic: '🍔', t: 'Burger' },\n    { k: 'chips', ic: '🍟', t: 'Chips' },\n    { k: 'mayo', ic: '🥫', t: 'Mayo' },\n    { k: 'hotchoc', ic: '☕', t: 'Hot choc' },\n    { k: 'monster', ic: '⚡', t: 'Monster' }\n  ];",
+  "ITEMS": "var ITEMS = [\n    { id: 'burger', name: 'Classic Beef Burger', price: 8.49, gives: ['burger'], small: 'Bun, beef, lettuce, quiet regret.' },\n    { id: 'kids', name: \"Kids' Burger\", price: 3.49, gives: ['burger'], small: 'Under 12s only. Staff WILL check.', decoy: true },\n    { id: 'chicken', name: 'Buttermilk Chicken Breast', price: 2.00, gives: [], small: '*Tuesdays, 1997 only. While stocks last. Stocks did not last.', sold: true },\n    { id: 'chips', name: 'Chips', price: 2.99, gives: ['chips'], small: \"It's chips. What did you expect, a TED talk?\" },\n    { id: 'chipsmayo', name: 'Chips & Mayo Combo', price: 3.39, gives: ['chips', 'mayo'], small: 'Chips plus a ramekin of mayo, for people who hate money.' },\n    { id: 'meal', name: 'Classic Burger Meal', price: 9.20, gives: ['burger', 'chips', 'hotchoc'], small: 'Burger, chips + soft drink, tea, coffee OR hot chocolate. (Not Monster. He asked. Twice.)' },\n    { id: 'mayo', name: 'Side of Mayo (ramekin)', price: 0.60, gives: ['mayo'], small: '60p for a thimble of mayo. Bold.' },\n    { id: 'hotchoc', name: 'Hot Chocolate', price: 1.99, gives: ['hotchoc'], small: 'Free refills. Pike will want the sachet.' },\n    { id: 'hotchocdx', name: 'Hot Chocolate Deluxe', price: 2.79, gives: ['hotchoc'], small: 'Cream & marshmallows. 80p of fluff.' },\n    { id: 'muffin', name: 'Breakfast Muffin Deal', price: 3.49, gives: ['hotchoc'], small: 'Muffin + hot drink. “I always go for British muffin!”' },\n    { id: 'monster', name: 'Monster Energy + glass of ice', price: 2.49, gives: ['monster'], small: 'Non-negotiable. He has ordered one every visit since 2016.' },\n    { id: 'monster4', name: 'Monster 4-pack (to take home)', price: 6.50, gives: ['monster'], small: 'For the e-bike ride home. And the e-bike ride to the next pub.' },\n    { id: 'caddy', name: 'Mayo sachets from the condiment caddy', price: 0, gives: ['mayo'], small: 'Take a handful. Nobody is counting. Nobody has EVER counted.' }\n  ];"
+ },
+ "rantStopper.js": {
+  "DURATION": "var DURATION = 20;",
+  "TOPICS": "var TOPICS = [\n    { t: '“Pike. Muffin?”',          reply: '...oh. Yes. British muffin. HA HA.' },\n    { t: '“Is that a new turtleneck?”', reply: '...you noticed? Is merino. Rant is over.' },\n    { t: '“Look! A dog!”',           reply: 'Where?! ...oh, he is lovely. Sorry. Rant over.' },\n    { t: '“Free refill?”',           reply: 'Bottomless coffee! Yes! ...what was I saying?' }\n  ];",
+  "RANTS": "var RANTS = [\n    'New requirement on Saturday! They want it QUICKER! Quicker than QUICK!',\n    'Three onions for one pound! Now TWO! Where is my third onion?!',\n    'Self-checkout! “Unexpected item in bagging area!” I KNOW what is in my bagging area!',\n    'Meal deal is now four pound! Is not a deal! Is just a MEAL!',\n    'Parking is six pound! For a SQUARE! I am renting a SQUARE!',\n    'The printer at work! “Paper jam!” There is NO JAM! I CHECKED!',\n    'Energy bill! I turn off everything! I sit in dark like a potato!',\n    'Meeting that could be email! Then email about the meeting!',\n    'Reply all! WHO is pressing reply all?!'\n  ];"
+ },
+ "hannibalSniff.js": {
+  "TIME": "var TIME = 30;",
+  "SUSPECTS": "var SUSPECTS = [\n    { id: 'naiara',      em: '👩', name: 'Naiara' },\n    { id: 'darren',      em: '🧔', name: 'Darren' },\n    { id: 'kriss',       em: '👦', name: 'Kriss' },\n    { id: 'dog',         em: '🐕', name: 'Darren\\'s dog' },\n    { id: 'pyjamas',     em: '🐆', name: 'Pyjama Man' },\n    { id: 'craig',       em: '🧑', name: 'Craig' }\n  ];",
+  "CULPRIT": "var CULPRIT = 'naiara';",
+  "SPOTS": "var SPOTS = [[16, 26], [50, 20], [82, 28], [20, 72], [52, 78], [84, 70]];"
+ },
+ "dontSpill.js": {
+  "TIME": "var TIME = 16;",
+  "LIMIT": "var LIMIT = 42;",
+  "EVENTS": "var EVENTS = [\n    { at: 3,  msg: '⚠️ Wet floor sign!', kick: 4 },\n    { at: 7,  msg: '🐆 Pyjama Man stumbles past!', kick: -4.5 },\n    { at: 10, msg: '🐕 Darren\\'s dog wants a sniff!', kick: 4.5 },\n    { at: 13, msg: '🍾 The waiter! With a crate!', kick: -5 }\n  ];"
+ }
+}

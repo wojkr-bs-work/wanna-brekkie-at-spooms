@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spooms tests</title>
+  <style>
+    body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; margin: 16px; background: #fff; color: #222; }
+    h1 { font-size: 18px; margin: 0 0 8px; }
+    .summary { font-size: 16px; padding: 6px 10px; border-radius: 4px; }
+    .summary.pass { background: #d9f7d9; }
+    .summary.fail { background: #fdd; }
+    .suite h3 { margin: 14px 0 4px; font-size: 14px; }
+    .pass { color: #176f17; }
+    .fail { color: #b00020; white-space: pre-wrap; word-break: break-all; }
+    #game-sandbox { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Wanna Brekkie at Spooms? tests</h1>
+  <div id="test-results"></div>
+
+  <!-- The game's DOM skeleton, copied from ../index.html, hidden. js/main.js boots into the (hidden) title
+       screen harmlessly, so no game script needs changing. -->
+  <div id="game-sandbox">
+    <div id="app">
+      <header id="hud"></header>
+      <main id="stage" aria-label="Scene">
+        <div id="camera">
+          <div id="shake">
+            <div id="scene"></div>
+            <div id="fx-back"></div>
+            <div id="cast">
+              <div class="slot" data-c="geeza"></div>
+              <div class="slot" data-c="pike"></div>
+              <div class="slot" data-c="plonka"></div>
+            </div>
+            <div id="table-front" hidden>
+              <div class="tf-under"><i></i><i></i></div>
+              <div class="tf-top"></div>
+              <div class="tf-items"></div>
+            </div>
+            <div id="bin" hidden></div>
+            <div id="fx"></div>
+          </div>
+        </div>
+        <div id="grade"></div>
+        <div id="transition"></div>
+        <div id="card" hidden></div>
+      </main>
+      <section id="panel">
+        <div id="dialog" class="narr" role="button" tabindex="0" aria-live="polite">
+          <div id="speaker" hidden></div>
+          <div id="text"></div>
+          <div id="cont" aria-hidden="true">&#9660;</div>
+        </div>
+        <div id="choices"></div>
+      </section>
+      <div id="mg" hidden></div>
+      <div id="title" hidden></div>
+    </div>
+  </div>
+
+  <!-- Game scripts: same order as ../index.html (devtools.js omitted; it is a no-op without #dev=). -->
+  <script src="../js/state.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/anim/core.js"></script>
+  <script src="../js/characters.js"></script>
+  <script src="../js/rig.js"></script>
+  <script src="../js/scenes.js"></script>
+  <script src="../js/stage.js"></script>
+  <script src="../js/hud.js"></script>
+  <script src="../js/anim/steps.js"></script>
+  <script src="../js/rig.life.js"></script>
+  <script src="../js/fx.js"></script>
+  <script src="../js/ambient.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/clips/core.js"></script>
+  <script src="../js/clips/moped.js"></script>
+  <script src="../js/clips/xmasFlip.js"></script>
+  <script src="../js/clips/setpieces.js"></script>
+  <script src="../js/minigames/common.js"></script>
+  <script src="../js/minigames/menuHunt.js"></script>
+  <script src="../js/minigames/rantStopper.js"></script>
+  <script src="../js/minigames/hannibalSniff.js"></script>
+  <script src="../js/minigames/dontSpill.js"></script>
+  <script src="../js/story/ch00.js"></script>
+  <script src="../js/story/ch01.js"></script>
+  <script src="../js/story/ch02.js"></script>
+  <script src="../js/story/ch03.js"></script>
+  <script src="../js/story/ch04.js"></script>
+  <script src="../js/story/ch05.js"></script>
+  <script src="../js/story/endings.js"></script>
+  <script src="../js/main.js"></script>
+
+  <!-- Test support -->
+  <script src="legacy/characters.v1.js"></script>
+  <script src="legacy/scenes.v1.js"></script>
+  <script src="legacy/minigames.v1.js"></script>
+  <script src="lock-normalize.js"></script>
+  <script src="golden/story.golden.js"></script>
+  <script src="harness.js"></script>
+
+  <!-- Suites -->
+  <script src="content.lock.test.js"></script>
+  <script src="rig.golden.test.js"></script>
+  <script src="rig.test.js"></script>
+  <script src="gestures.test.js"></script>
+  <script src="anim.core.test.js"></script>
+  <script src="steps.test.js"></script>
+  <script src="stage.test.js"></script>
+  <script src="engine.test.js"></script>
+  <script src="clips.test.js"></script>
+  <script src="ambient.test.js"></script>
+  <script src="story.anim.test.js"></script>
+  <script src="minigames.test.js"></script>
+  <script src="polish.test.js"></script>
+
+  <script>window.T.run();</script>
+</body>
+</html>

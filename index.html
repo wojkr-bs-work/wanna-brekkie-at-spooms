@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wanna Brekkie at Spooms?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud"></header>
+
+    <main id="stage" aria-label="Scene">
+      <div id="camera">
+        <div id="shake">
+          <div id="scene"></div>
+          <div id="fx-back"></div>
+          <div id="cast">
+            <div class="slot" data-c="geeza"></div>
+            <div class="slot" data-c="pike"></div>
+            <div class="slot" data-c="plonka"></div>
+          </div>
+          <div id="table-front" hidden>
+            <div class="tf-under"><i></i><i></i></div>
+            <div class="tf-top"></div>
+            <div class="tf-items"></div>
+          </div>
+          <div id="bin" hidden></div>
+          <div id="fx"></div>
+        </div>
+      </div>
+      <div id="grade"></div>
+      <div id="transition"></div>
+      <div id="card" hidden></div>
+    </main>
+
+    <section id="panel">
+      <div id="dialog" class="narr" role="button" tabindex="0" aria-live="polite">
+        <div id="speaker" hidden></div>
+        <div id="text"></div>
+        <div id="cont" aria-hidden="true">▼</div>
+      </div>
+      <div id="choices"></div>
+    </section>
+
+    <div id="mg" hidden></div>
+    <div id="title" hidden></div>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/anim/core.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/rig.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/anim/steps.js"></script>
+  <script src="js/rig.life.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/clips/core.js"></script>
+  <script src="js/clips/moped.js"></script>
+  <script src="js/clips/xmasFlip.js"></script>
+  <script src="js/clips/setpieces.js"></script>
+  <script src="js/minigames/common.js"></script>
+  <script src="js/minigames/menuHunt.js"></script>
+  <script src="js/minigames/rantStopper.js"></script>
+  <script src="js/minigames/hannibalSniff.js"></script>
+  <script src="js/minigames/dontSpill.js"></script>
+  <script src="js/story/ch00.js"></script>
+  <script src="js/story/ch01.js"></script>
+  <script src="js/story/ch02.js"></script>
+  <script src="js/story/ch03.js"></script>
+  <script src="js/story/ch04.js"></script>
+  <script src="js/story/ch05.js"></script>
+  <script src="js/story/endings.js"></script>
+  <script src="js/devtools.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
